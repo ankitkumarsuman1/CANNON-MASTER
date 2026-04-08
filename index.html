@@ -1,0 +1,399 @@
+<!-- GAME DEVELOPER:- ANKIT KUMAR SUMAN   -->
+ <!-- GAME NAME: CANNON MASTER -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHIZZ - Pro Cannon Edition</title>
+
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(circle, #eee, #bbb);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.container { width: 95%; max-width: 420px; text-align: center; }
+.hidden { display:none; }
+
+.btn {
+  padding: 12px 20px;
+  border: 2px solid #333;
+  border-radius: 25px;
+  background: linear-gradient(#a52a2a, #5a1919);
+  color: #fff;
+  text-shadow: 1px 1px 2px #000;
+  margin: 8px;
+  font-size: 18px;
+  box-shadow: 0 4px #222;
+  cursor: pointer;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px #222; }
+
+.game-area {
+  height: 350px;
+  background: #000 url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+  border: 4px solid #444;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 50px #000;
+}
+
+/* 🛡️ ULTRA REALISTIC CANNON */
+.player {
+  width: 60px;
+  height: 50px;
+  position: absolute;
+  bottom: 15px;
+  left: 150px;
+  transition: transform 0.1s;
+}
+
+/* Cannon Barrel */
+.cannon-barrel {
+  position: absolute;
+  width: 18px;
+  height: 35px;
+  background: linear-gradient(90deg, #222 0%, #666 50%, #222 100%);
+  border: 1px solid #000;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 5px 5px 2px 2px;
+  z-index: 2;
+  box-shadow: inset 0 5px 10px rgba(0,0,0,0.5);
+}
+
+/* Muzzle Flash Ring */
+.cannon-barrel::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 6px;
+  background: #333;
+  top: -2px;
+  left: -3px;
+  border-radius: 3px;
+  border: 1px solid #000;
+}
+
+/* Cannon Body (Wood & Iron) */
+.cannon-chassis {
+  position: absolute;
+  width: 44px;
+  height: 25px;
+  background: linear-gradient(#795548, #3e2723);
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 8px 8px 4px 4px;
+  border: 2px solid #222;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* Rivets on Chassis */
+.cannon-chassis::after {
+  content: "• • • •";
+  color: #111;
+  font-size: 10px;
+  letter-spacing: 5px;
+  position: absolute;
+  bottom: 2px;
+  left: 5px;
+}
+
+/* Realistic Wheels with Spokes */
+.pro-wheel {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #1a1a1a;
+  border: 2px solid #444;
+  border-radius: 50%;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pro-wheel::before {
+  content: "";
+  width: 100%;
+  height: 2px;
+  background: #444;
+  position: absolute;
+}
+.pro-wheel::after {
+  content: "";
+  width: 2px;
+  height: 100%;
+  background: #444;
+  position: absolute;
+}
+.wheel-left { left: 0; }
+.wheel-right { right: 0; }
+
+/* Cannon Shadow */
+.cannon-shadow {
+  position: absolute;
+  width: 50px;
+  height: 10px;
+  background: rgba(0,0,0,0.4);
+  bottom: -2px;
+  left: 5px;
+  border-radius: 50%;
+  filter: blur(3px);
+  z-index: 0;
+}
+
+/* 🎈 BALLOON */
+.enemy {
+  width: 30px;
+  height: 40px;
+  border-radius: 50% 50% 45% 45%;
+  position: absolute;
+  box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2);
+}
+.enemy::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 15px;
+  background: #eee;
+  left: 50%;
+  top: 100%;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); opacity:1; }
+  100% { transform: scale(2); opacity:0; }
+}
+.pop { animation: pop 0.2s ease-out forwards; }
+
+.bullet {
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle at 30% 30%, #999, #000);
+  border-radius: 50%;
+  position: absolute;
+  box-shadow: 0 0 10px #ff5722;
+}
+
+.settings-box { background:#222; padding:15px; border-radius:15px; margin-top:10px; border: 1px solid #444; }
+.level-btn { font-size: 14px; padding: 8px 12px; margin: 4px; background: #444; border: 1px solid #666; }
+.active-level { background: #4caf50 !important; border-color: #fff; }
+
+.dev-text { position: fixed; bottom: 10px; left: 10px; font-size: 12px; color: #555; font-weight: bold; }
+select.btn { appearance: none; background: #333; border: 1px solid #555; padding: 5px 15px; }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="start">
+  <h1 style="background:#444; color: #ffeb3b; padding:15px; border-radius:20px; border: 4px double #ffeb3b;">CANNON MASTER</h1>
+  <button class="btn" onclick="startGame()">▶ Play Now</button><br>
+  <button class="btn" onclick="toggleLevels()">📊 Difficulty</button><br>
+  <button class="btn" onclick="toggleSettings()">⚙ Settings</button>
+
+  <div id="levelMenu" class="settings-box hidden">
+    <div style="color:#ffeb3b; margin-bottom:10px; font-weight:bold;">Select Level:</div>
+    <button id="btn-low" class="btn level-btn" onclick="setLevel('low')">Easy</button>
+    <button id="btn-normal" class="btn level-btn active-level" onclick="setLevel('normal')">Normal</button>
+    <button id="btn-medium" class="btn level-btn" onclick="setLevel('medium')">Pro</button>
+    <button id="btn-hard" class="btn level-btn" onclick="setLevel('hard')">Ultra Pro</button>
+  </div>
+
+  <div id="settings" class="settings-box hidden">
+    <button class="btn" onclick="toggleMusic()" id="musicBtn">🎵 Music ON</button>
+    <div style="margin-top: 15px; border-top: 1px solid #444; padding-top: 10px;">
+      <div style="color:#ffeb3b; font-weight:bold; margin-bottom:5px;">⏳ Game Timer:</div>
+      <select id="gameDuration" class="btn">
+        <option value="30">30 Sec</option>
+        <option value="60">1 Min</option>
+        <option value="300">5 Min</option>
+        <option value="600">10 Min</option>
+      </select>
+    </div>
+  </div>
+  <div class="dev-text">DEVELOPER:- ANKIT KUMAR SUMAN</div>
+</div>
+
+<div id="game" class="hidden">
+  <div style="font-weight: bold; color: #333; margin-bottom: 5px; font-size: 18px;">
+    🏆 <span id="score">0</span> | ⏳ <span id="time">30</span>s
+  </div>
+
+  <div class="game-area" id="gameArea">
+    <div class="player" id="player">
+        <div class="cannon-shadow"></div>
+        <div class="cannon-barrel"></div>
+        <div class="cannon-chassis"></div>
+        <div class="pro-wheel wheel-left"></div>
+        <div class="pro-wheel wheel-right"></div>
+    </div>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <button class="btn" onmousedown="moveDir=-1" onmouseup="moveDir=0" ontouchstart="moveDir=-1" ontouchend="moveDir=0" style="width: 80px;">⬅️</button>
+    <button class="btn" onclick="shoot()" style="width: 100px; background: linear-gradient(#ff5722, #bf360c);">FIRE 💥</button>
+    <button class="btn" onmousedown="moveDir=1" onmouseup="moveDir=0" ontouchstart="moveDir=1" ontouchend="moveDir=0" style="width: 80px;">➡️</button>
+  </div>
+
+  <button class="btn" onclick="togglePause()" id="pauseBtn" style="font-size: 14px;">⏸ Pause</button>
+  <button class="btn" onclick="goHome()" style="font-size: 14px;">🏠 Quit</button>
+</div>
+
+<div id="over" class="hidden">
+  <h1 style="color: #d32f2f;">💥 MISSION OVER</h1>
+  <p style="font-size: 24px; font-weight: bold;">Score: <span id="finalScore"></span></p>
+  <button class="btn" onclick="restartGame()">🔄 Retry</button>
+  <button class="btn" onclick="goHome()">🏠 Home</button>
+</div>
+
+</div>
+
+<script>
+let playerX=150, moveDir=0, score=0, time=30;
+let musicEnabled=true, isPaused=false;
+let enemySpeed = 5, spawnRate = 1000;
+let gameArea=document.getElementById("gameArea"), player=document.getElementById("player"), loops=[];
+
+let homeMusic=new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3");
+let gameMusic=new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+let gunSound=new Audio("https://www.soundjay.com/weapons/sounds/gunshot-01.mp3");
+let popSound=new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+
+homeMusic.loop=true; gameMusic.loop=true; homeMusic.volume=0.3; gameMusic.volume=0.4;
+
+function toggleMusic(){
+  musicEnabled=!musicEnabled;
+  if(musicEnabled){
+    (document.getElementById("start").classList.contains("hidden")) ? gameMusic.play() : homeMusic.play();
+    document.getElementById("musicBtn").innerText="🎵 Music ON";
+  } else {
+    homeMusic.pause(); gameMusic.pause();
+    document.getElementById("musicBtn").innerText="🔇 Music OFF";
+  }
+}
+
+function toggleSettings(){ document.getElementById("settings").classList.toggle("hidden"); document.getElementById("levelMenu").classList.add("hidden"); }
+function toggleLevels(){ document.getElementById("levelMenu").classList.toggle("hidden"); document.getElementById("settings").classList.add("hidden"); }
+
+function setLevel(l) {
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active-level'));
+  document.getElementById('btn-'+l).classList.add('active-level');
+  if(l=='low'){ enemySpeed=2.5; spawnRate=1400; }
+  else if(l=='normal'){ enemySpeed=5; spawnRate=1000; }
+  else if(l=='medium'){ enemySpeed=8; spawnRate=700; }
+  else if(l=='hard'){ enemySpeed=12; spawnRate=400; }
+}
+
+window.onload=()=>{ if(musicEnabled) homeMusic.play().catch(()=>{}); };
+
+function startGame(){
+  score=0; time=parseInt(document.getElementById("gameDuration").value); 
+  playerX=150; isPaused=false;
+  document.getElementById("score").innerText=score;
+  document.getElementById("time").innerText=time;
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  homeMusic.pause(); if(musicEnabled) { gameMusic.currentTime=0; gameMusic.play(); }
+  startLoops();
+}
+
+function startLoops(){
+  clearAll();
+  loops.push(setInterval(updateGame, 20));
+  loops.push(setInterval(spawnEnemy, spawnRate));
+  loops.push(setInterval(()=>{
+    if(!isPaused){ time--; document.getElementById("time").innerText=time; if(time<=0) endGame(); }
+  }, 1000));
+}
+
+function clearAll(){ loops.forEach(clearInterval); loops=[]; }
+
+function updateGame(){
+  if(isPaused) return;
+  playerX += moveDir * 6;
+  if(playerX < 0) playerX = 0;
+  if(playerX > gameArea.clientWidth - 60) playerX = gameArea.clientWidth - 60;
+  player.style.left = playerX + "px";
+  player.style.transform = `rotate(${moveDir * 5}deg)`;
+}
+
+function shoot(){
+  if(isPaused) return;
+  if(musicEnabled){ gunSound.currentTime=0; gunSound.play(); }
+  
+  let b = document.createElement("div");
+  b.className = "bullet";
+  b.style.left = (playerX + 24) + "px";
+  b.style.bottom = "50px";
+  gameArea.appendChild(b);
+
+  let m = setInterval(()=>{
+    if(isPaused) return;
+    b.style.bottom = (parseInt(b.style.bottom) + 12) + "px";
+    document.querySelectorAll(".enemy").forEach(e=>{
+      if(collide(b, e)){
+        if(musicEnabled){ popSound.currentTime=0; popSound.play(); }
+        e.classList.add("pop"); setTimeout(()=>e.remove(), 200);
+        b.remove(); clearInterval(m); score++;
+        document.getElementById("score").innerText=score;
+      }
+    });
+    if(parseInt(b.style.bottom) > 400){ b.remove(); clearInterval(m); }
+  }, 30);
+}
+
+function spawnEnemy(){
+  if(isPaused) return;
+  let e = document.createElement("div");
+  e.className = "enemy";
+  let c = ["#ff5252", "#448aff", "#4caf50", "#ffeb3b", "#e040fb"][Math.floor(Math.random()*5)];
+  e.style.background = `radial-gradient(circle at 30% 30%, #fff, ${c})`;
+  e.style.left = Math.random() * (gameArea.clientWidth - 30) + "px";
+  gameArea.appendChild(e);
+
+  let m = setInterval(()=>{
+    if(isPaused) return;
+    e.style.top = (e.offsetTop + enemySpeed) + "px";
+    if(collide(e, player)) endGame();
+    if(e.offsetTop > 350){ e.remove(); clearInterval(m); }
+  }, 40);
+}
+
+function collide(a,b){
+  let r1=a.getBoundingClientRect(), r2=b.getBoundingClientRect();
+  return !(r1.right<r2.left||r1.left>r2.right||r1.bottom<r2.top||r1.top>r2.bottom);
+}
+
+function togglePause(){
+  isPaused = !isPaused;
+  if(isPaused){ gameMusic.pause(); document.getElementById("pauseBtn").innerText="▶ Resume"; }
+  else { if(musicEnabled) gameMusic.play(); document.getElementById("pauseBtn").innerText="⏸ Pause"; }
+}
+
+function endGame(){
+  clearAll(); gameMusic.pause();
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("over").classList.remove("hidden");
+  document.getElementById("finalScore").innerText=score;
+}
+
+function restartGame(){ document.getElementById("over").classList.add("hidden"); startGame(); }
+function goHome(){ location.reload(); }
+</script>
+
+</body>
+</html>
